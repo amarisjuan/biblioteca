@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<body>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<script th:fragment="script">
+document.addEventListener('DOMContentLoaded', function(){
+  const buscar = document.getElementById('buscar_libro');   // input de búsqueda
+  const suger = document.getElementById('sugerencias');     // contenedor de sugerencias
+  if(!buscar || !suger) return;
+
+  buscar.addEventListener('input', async function() {
+    const term = buscar.value.trim();
+    if (term.length === 0) { suger.innerHTML=''; suger.style.display='none'; return; }
+    try {
+      const {data} = await axios.get(`/libros/cargar/`+encodeURIComponent(term));
+      suger.innerHTML='';
+      if(!data || data.length===0){ suger.style.display='none'; return; }
+      data.forEach(item=>{
+        const a=document.createElement('a');
+        a.href="#"; a.className="list-group-item list-group-item-action";
+        a.textContent = `${item.titulo} (${item.isbn})`;
+        a.addEventListener('click', e=>{
+          e.preventDefault();
+          buscar.value = item.titulo;              // muestra el texto
+          document.getElementById('libro_id').value = item.id; // guarda el id real
+          suger.innerHTML=''; suger.style.display='none';
+        });
+        suger.appendChild(a);
+      });
+      suger.style.display='block';
+    } catch (e) { console.error('Error recuperando libros:', e); }
+  });
+
+  document.addEventListener('click', function(ev){
+    if (!suger.contains(ev.target) && ev.target!==buscar) { suger.style.display='none'; }
+  });
+});
+</script>
+</body>
+</html>

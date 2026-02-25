@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="plantillas/principal :: head"></head>
+<body>
+  <div th:replace="plantillas/principal :: navbar"></div>
+
+  <main class="container py-4">
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0" th:text="${msg} ?: 'Formulario Préstamo'">Formulario Préstamo</h2>
+        <a class="btn btn-outline-secondary btn-sm" th:href="@{/prestamos}">
+          <i class="bi bi-arrow-left"></i> Volver
+        </a>
+      </div>
+
+      <div class="card-body">
+        <form th:action="@{/prestamos/form}" th:object="${prestamo}" method="post" class="row g-3" novalidate>
+          <input type="hidden" th:field="*{id}" />
+
+          <!-- Usuario -->
+          <div class="col-md-6">
+            <label class="form-label">Usuario</label>
+            <select class="form-select" th:field="*{usuario.id}" required>
+              <option value="" disabled
+                      th:selected="${prestamo.usuario} == null">Seleccione un usuario...</option>
+              <option th:each="u : ${usuarios}"
+                      th:value="${u.id}"
+                      th:text="${u.nombre_completo}">Usuario</option>
+            </select>
+            <div class="invalid-feedback d-block"
+                 th:if="${#fields.hasErrors('usuario') or #fields.hasErrors('usuario.id')}"
+                 th:errors="*{usuario.id}">Requerido</div>
+          </div>
+
+          <!-- Buscar Libro (autocompleta) -->
+          <div class="col-md-6 position-relative">
+            <label class="form-label">Buscar Libro</label>
+            <input type="text" class="form-control" id="buscar_libro" placeholder="Escribe título o ISBN">
+            <div id="sugerencias" class="list-group sugerencias"></div>
+
+            <!-- Donde se guarda el ID real del libro seleccionado -->
+            <input type="hidden" id="libro_id" th:field="*{libro.id}">
+            <div class="form-text">Escribe y selecciona una sugerencia para fijar el libro.</div>
+
+            <div class="invalid-feedback d-block"
+                 th:if="${#fields.hasErrors('libro') or #fields.hasErrors('libro.id')}"
+                 th:errors="*{libro.id}">Requerido</div>
+          </div>
+
+          <!-- Fechas -->
+          <div class="col-md-6">
+            <label class="form-label">Fecha préstamo</label>
+            <input class="form-control" type="date" th:field="*{fechaPrestamo}">
+            <div class="invalid-feedback d-block"
+                 th:if="${#fields.hasErrors('fechaPrestamo')}"
+                 th:errors="*{fechaPrestamo}">Error</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Fecha devolución</label>
+            <input class="form-control" type="date" th:field="*{fechaDevolucion}">
+            <div class="invalid-feedback d-block"
+                 th:if="${#fields.hasErrors('fechaDevolucion')}"
+                 th:errors="*{fechaDevolucion}">Error</div>
+          </div>
+
+          <!-- Observación -->
+          <div class="col-12">
+            <label class="form-label">Observación</label>
+            <input class="form-control" type="text" th:field="*{observacion}" placeholder="Notas u observaciones">
+            <div class="invalid-feedback d-block"
+                 th:if="${#fields.hasErrors('observacion')}"
+                 th:errors="*{observacion}">Error</div>
+          </div>
+
+          <!-- Botones -->
+          <div class="col-12 d-flex gap-2">
+            <button class="btn btn-success" type="submit">
+              <i class="bi bi-check2-square"></i> Guardar
+            </button>
+            <a class="btn btn-secondary" th:href="@{/prestamos}">
+              <i class="bi bi-arrow-left"></i> Volver
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Fragmento del autocompletado -->
+  <div th:replace="plantillas/autocompleta_libro :: script"></div>
+
+  <div th:replace="plantillas/principal :: footer"></div>
+</body>
+</html>

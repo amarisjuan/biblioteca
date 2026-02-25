@@ -1,0 +1,55 @@
+<nav th:fragment="paginador" th:if="${page != null}" aria-label="Page navigation" class="mt-3">
+  <ul class="pagination justify-content-center mb-0">
+    <!-- Primera -->
+    <li class="page-item" th:classappend="${!page.hasPrevious} ? 'disabled'">
+      <a class="page-link"
+         th:href="@{${page.url}(page=${page.primera})}"
+         aria-label="Primera">
+        <span aria-hidden="true">&laquo;&laquo;</span>
+        <span class="visually-hidden">Primera</span>
+      </a>
+    </li>
+
+    <!-- Anterior -->
+    <li class="page-item" th:classappend="${!page.hasPrevious} ? 'disabled'">
+      <a class="page-link"
+         th:href="@{${page.url}(page=${page.pageNumber-1})}"
+         aria-label="Anterior">
+        <span aria-hidden="true">&laquo;</span>
+        <span class="visually-hidden">Anterior</span>
+      </a>
+    </li>
+
+    <!-- Números -->
+    <li class="page-item" th:each="item : ${page.items}" th:classappend="${item.actual}? 'active'">
+      <a class="page-link"
+         th:href="@{${page.url}(page=${item.numero})}"
+         th:text="${item.numero + 1}">1</a>
+    </li>
+
+    <!-- Siguiente -->
+    <li class="page-item" th:classappend="${!page.hasNext} ? 'disabled'">
+      <a class="page-link"
+         th:href="@{${page.url}(page=${page.pageNumber+1})}"
+         aria-label="Siguiente">
+        <span aria-hidden="true">&raquo;</span>
+        <span class="visually-hidden">Siguiente</span>
+      </a>
+    </li>
+
+    <!-- Última -->
+    <li class="page-item" th:classappend="${!page.hasNext} ? 'disabled'">
+      <a class="page-link"
+         th:href="@{${page.url}(page=${page.ultima})}"
+         aria-label="Última">
+        <span aria-hidden="true">&raquo;&raquo;</span>
+        <span class="visually-hidden">Última</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="text-center small text-muted mt-1">
+    Página <span th:text="${page.pageNumber + 1}">1</span>
+    de <span th:text="${page.totalPaginas}">1</span>
+  </div>
+</nav>
